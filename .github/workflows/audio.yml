@@ -1,0 +1,41 @@
+name: audio-spike
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 * * * *"   # hourly at :07, to measure how late scheduled runs start
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Start delay
+        run: |
+          now=$(date -u +%s)
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            due=$(date -u -d "$(date -u +%Y-%m-%dT%H):07:00Z" +%s)
+            [ "$due" -gt "$now" ] && due=$((due - 3600))
+            echo "delay_seconds=$((now - due))" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "manual run, no delay to measure" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: |
+          start=$(date +%s)
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          ffmpeg -version | head -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "ffmpeg_ready_seconds=$(( $(date +%s) - start ))" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Loudness pass
+        run: |
+          start=$(date +%s)
+          ffmpeg -hide_banner -loglevel error -y -i episodes/test-episode.mp3 \
+            -af "volume=9dB,alimiter=limit=0.6,loudnorm=I=-16:TP=-2:LRA=11" -ac 1 -ar 44100 -b:a 128k out.mp3
+          ffmpeg -hide_banner -nostats -i out.mp3 -af ebur128=peak=true -f null - 2>&1 | tail -12 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "loudness_seconds=$(( $(date +%s) - start ))" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: out.mp3
+          retention-days: 3

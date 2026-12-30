@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Feed spike (test only)</title>
+  <link>https://agranado2k.github.io/ai-podcaster-feed-spike/</link>
+  <atom:link href="https://agranado2k.github.io/ai-podcaster-feed-spike/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>A throwaway test of podcast hosting on GitHub. Not a real podcast; no news.</description>
+  <language>en-gb</language>
+  <itunes:author>Feed spike</itunes:author>
+  <itunes:explicit>false</itunes:explicit>
+  <itunes:category text="Technology"/>
+  <itunes:block>Yes</itunes:block>
+  <podcast:locked>yes</podcast:locked>
+  <item>
+    <title>Test A: audio from a GitHub release asset</title>
+    <description>Test clip, served from a GitHub release. AI voice. No news.</description>
+    <guid isPermaLink="false">feed-spike-test-a</guid>
+    <pubDate>Wed, 30 Dec 2026 19:00:00 +0000</pubDate>
+    <enclosure url="https://github.com/agranado2k/ai-podcaster-feed-spike/releases/download/test-1/test-episode.mp3" length="780790" type="audio/mpeg"/>
+    <itunes:duration>49</itunes:duration>
+  </item>
+  <item>
+    <title>Test B: audio from GitHub Pages</title>
+    <description>The same test clip, served from GitHub Pages. AI voice. No news.</description>
+    <guid isPermaLink="false">feed-spike-test-b</guid>
+    <pubDate>Wed, 30 Dec 2026 19:01:00 +0000</pubDate>
+    <enclosure url="https://agranado2k.github.io/ai-podcaster-feed-spike/episodes/test-episode.mp3" length="780790" type="audio/mpeg"/>
+    <itunes:duration>49</itunes:duration>
+  </item>
+</channel>
+</rss>
