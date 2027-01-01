@@ -22,6 +22,7 @@ def load16(path):
 t0 = time.time()
 gen = AudioSeal.load_generator("audioseal_wm_16bits")
 det = AudioSeal.load_detector("audioseal_detector_16bits")
+T0=time.time()
 print(f"models loaded {time.time()-t0:.1f}s")
 x = load16(src)
 msg = torch.randint(0, 2, (1, 16))
@@ -50,9 +51,11 @@ def detect(path):
     with torch.no_grad():
         for i in range(0, z.shape[-1] - SR, SR * 10):
             p, m = det.detect_watermark(z[..., i:i + SR * 10], SR)
-            ps.append(p); bs.append((m.round().int() == msg).float().mean().item())
+            ps.append(float(p)); bs.append((m.round().int() == msg).float().mean().item())
     return sum(ps) / len(ps), sum(bs) / len(bs)
 
+t1 = time.time()
 for name in ["wm-128k.mp3", "wm-64k-mono.mp3", "wm-aac96.m4a", "wm-speed125.mp3", "clean-128k.mp3"]:
     p, bits = detect(os.path.join(out, name))
     print(f"{name:18s} detection {p:.3f}  message bits right {bits:.2f}", flush=True)
+print(f"detection of 5 files in {time.time()-t1:.1f}s", flush=True)
