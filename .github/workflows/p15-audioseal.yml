@@ -1,0 +1,21 @@
+# P15b spike: time AudioSeal on a GitHub-hosted runner. Throwaway; delete with the repo.
+name: p15-audioseal-timing
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  time:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: nproc && free -g
+      - run: pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.16.0 && pip install -q audioseal==0.2.0 numpy==2.6.0 soundfile==0.14.0
+      - name: whole-file embed
+        run: /usr/bin/time -v python -I p15/time_whole.py p15/episode.mp3 out-whole 2>&1 | grep -E "embed|Maximum resident|Elapsed"
+      - name: chunked embed, re-encodes and detection
+        run: /usr/bin/time -v python -I p15/p15_audioseal.py p15/episode.mp3 out 2>&1 | grep -v -E "^\s+(Page|Voluntary|Involuntary|Swaps|File|Socket|Signals|Average|Exit|Minor|Major|Percent|System|User|Command)"
